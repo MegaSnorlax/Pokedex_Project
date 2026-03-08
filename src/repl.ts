@@ -20,6 +20,7 @@ export async function startREPL(state: State){
       }
 
       const cmdName = words[0];
+      const args = words.slice(1);
       const cmd = state.commands[cmdName];
 
       if (!cmd) {
@@ -28,7 +29,7 @@ export async function startREPL(state: State){
         return;
       }
 
-      await cmd.callback(state);
+      await cmd.callback(state, ...args);
 
       // If exit called rl.close(), readline will stop prompting anyway,
       // but calling prompt after close can be noisy. So check:

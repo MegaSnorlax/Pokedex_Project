@@ -16,6 +16,7 @@ export async function commandMapForward(
         }
         state.prevLocationsURL = locations.previous;
         state.nextLocationsURL = locations.next;
+        state.currentLocationName = locations.results[0].name;
 
         for (const location of locations.results) {
             console.log(location.name);
@@ -42,6 +43,7 @@ export async function commandMapBack(
         }
         state.prevLocationsURL = locations.previous;
         state.nextLocationsURL = locations.next;
+        state.currentLocationName = locations.results[0].name;
 
         for (const location of locations.results) {
             console.log(location.name);

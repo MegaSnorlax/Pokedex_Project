@@ -15,8 +15,11 @@ export class Cache {
     this.#startReapLoop();
   }
 
-  add<T>(key: string, val: CacheEntry<T>) {
-    this.#cache.set(key, val);
+  add<T>(key: string, val: T) {
+    this.#cache.set(key,  {
+      createdAt: Date.now(),
+      val,
+    });
   }
 
   get<T>(key: string) {
@@ -38,5 +41,9 @@ export class Cache {
       () => this.#reap(),
       this.#interval
     );
+  }
+
+  stopReapLoop(){
+    clearInterval(this.#reapIntervalID);
   }
 }
