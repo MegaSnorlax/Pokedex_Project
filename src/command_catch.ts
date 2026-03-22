@@ -7,62 +7,80 @@ export async function commandCatch(
 ) {
     try{
 
-        // get the current location
-        const currentLocation: string = state.currentLocationName ?? "";
+        // removing location checking logic 
+
+        // // get the current location
+        // const currentLocation: string = state.currentLocationName ?? "";
     
-        // get a list of pokemon in the current location
+        // // get a list of pokemon in the current location
 
-        let pokemonAtLocation: string[] = []
+        // let pokemonAtLocation: string[] = []
 
-        let fullLocation: Location | undefined;
-        fullLocation = await state.pokeAPI.fetchExplore(currentLocation);
-        if(fullLocation){
-            for( const pokemon of fullLocation?.pokemon_encounters){
-                pokemonAtLocation.push(pokemon.pokemon.name)
-            }
-        }
+        // let fullLocation: Location | undefined;
+        // fullLocation = await state.pokeAPI.fetchExplore(currentLocation);
+        // if(fullLocation){
+        //     for( const pokemon of fullLocation?.pokemon_encounters){
+        //         pokemonAtLocation.push(pokemon.pokemon.name)
+        //     }
+        // }
 
-        // check if the pokemon they want to catch is in the list
+        // // check if the pokemon they want to catch is in the list
+        // let pokemonToCatch = "";
+        // if(args[0]){
+        //     pokemonToCatch = args[0];
+        // } else {
+        //     throw new Error("Please provide a pokemon to catch.");
+        // }
+        // const pokemonIsNear: boolean = pokemonAtLocation.includes(pokemonToCatch)
+
+        // // attempt to catch it 
+        // if(!pokemonIsNear){
+        //     throw new Error("Pokemon is not in the vicinity.");
+        // }
+
         let pokemonToCatch = "";
         if(args[0]){
             pokemonToCatch = args[0];
         } else {
             throw new Error("Please provide a pokemon to catch.");
         }
-        const pokemonIsNear: boolean = pokemonAtLocation.includes(pokemonToCatch)
 
-        // attempt to catch it 
-        if(!pokemonIsNear){
-            throw new Error("Pokemon is not in the vicinity.");
-        }
-
-        // print throwing message 
-        console.log(`Throwing a pokeball at ${pokemonAtLocation}...`);
 
         // get information about the pokemon
 
-        const pokemonInfo: Pokemon | undefined = await state.pokeAPI.fetchPokemon(pokemonToCatch);
-        if(!pokemonInfo){
-            throw new Error("Could not retrieve pokemon info.");
-        }
-        const pokemonBaseExperience: number = pokemonInfo.base_experience;
+        try{
+            const pokemonInfo: Pokemon | undefined = await state.pokeAPI.fetchPokemon(pokemonToCatch);
 
-        // use information to calculate probablity of catch 
-        const isCaught: boolean = attemptCatch(pokemonBaseExperience);
 
+            // print throwing message 
+            console.log(`Throwing a Pokeball at ${pokemonToCatch}...`);
         
-        // if not caught
-        // print escaped message
-        if(!isCaught){
-            console.log(`${pokemonToCatch} escaped!`);
-        }
+            if(!pokemonInfo){
+                throw new Error("Could not retrieve pokemon info.");
+            }
+            const pokemonBaseExperience: number = pokemonInfo.base_experience;
 
-        // if caught
-        // print caught message
-        // add pokemon to the pokedex
-        else {
-            console.log(`${pokemonToCatch} was caught!`);
-            state.pokedex[pokemonToCatch] = pokemonInfo;
+            // use information to calculate probablity of catch 
+            const isCaught: boolean = attemptCatch(pokemonBaseExperience);
+
+            
+            // if not caught
+            // print escaped message
+            if(!isCaught){
+                console.log(`${pokemonToCatch} escaped!`);
+            }
+
+            // if caught
+            // print caught message
+            // add pokemon to the pokedex
+            else {
+                console.log(`${pokemonToCatch} was caught!`);
+                state.pokedex[pokemonToCatch] = pokemonInfo;
+            }
+        }
+        catch {
+            console.log(`${pokemonToCatch} is not a real pokemon.`);
+            return
         }
 
     } catch(err){
